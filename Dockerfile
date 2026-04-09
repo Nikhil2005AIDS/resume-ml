@@ -30,7 +30,6 @@ RUN pip install --upgrade pip && \
 COPY src/ ./src/
 COPY api/ ./api/
 COPY models/ ./models/
-COPY logs/ ./logs/
 COPY frontend/ ./frontend/
 
 # Create necessary directories
