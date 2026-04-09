@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroMatch AI | Professional Resume Matching</title>
+    <!-- Modern professional font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0f18;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-glow: rgba(94, 114, 235, 0.5);
+            --primary-gradient: linear-gradient(135deg, #5e72eb 0%, #ff9190 100%);
+            --text-main: #f0f4f8;
+            --text-muted: #8ba1b7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            animation: float 10s infinite alternate ease-in-out;
+        }
+        .orb-1 { width: 400px; height: 400px; background: rgba(94, 114, 235, 0.15); top: -10%; left: -10%; }
+        .orb-2 { width: 350px; height: 350px; background: rgba(255, 145, 144, 0.1); bottom: -5%; right: -5%; }
+        
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.1); }
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            z-index: 1;
+        }
+
+        @media (max-width: 850px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        /* Glassmorphism Panels */
+        .panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: #fff; }
+        
+        /* Form Elements */
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: #fff;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: all 0.3s ease; margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        
+        textarea:focus { border-color: rgba(94, 114, 235, 0.5); box-shadow: 0 0 15px rgba(94, 114, 235, 0.2); }
+        textarea::placeholder { color: #4a5b6d; }
+
+        button {
+            width: 100%;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(94, 114, 235, 0.3);
+        }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 15px 25px rgba(94, 114, 235, 0.4); }
+        button:active { transform: translateY(1px); }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        /* Results Panel */
+        #results {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        #results.visible {
+            opacity: 1; transform: translateY(0); pointer-events: auto;
+        }
+
+        /* Result Components */
+        .result-group { margin-bottom: 2rem; }
+        .result-group label { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 0.5rem; }
+        
+        .primary-role {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        /* Confidence Bar */
+        .confidence-container { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .confidence-fill { height: 100%; background: var(--primary-gradient); width: 0%; transition: width 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .confidence-text { float: right; font-size: 0.9rem; margin-top: 5px; font-weight: 500; color: #ff9190;}
+
+        /* Alternatives */
+        .alt-roles { display: flex; flex-direction: column; gap: 0.8rem; }
+        .alt-role-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; font-size: 0.9rem; }
+        
+        /* Skills Tags */
+        .skills-container { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .skill-tag { padding: 0.4rem 1.2rem; background: rgba(94, 114, 235, 0.15); border: 1px solid rgba(94, 114, 235, 0.3); border-radius: 20px; font-size: 0.85rem; font-weight: 500; color: #bac4ff; }
+
+        /* Error state */
+        #error-message { color: #ff6b6b; font-size: 0.9rem; margin-top: 1rem; display: none; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="container">
+        <!-- Input Panel -->
+        <div class="panel">
+            <h1>MicroMatch AI</h1>
+            <p class="subtitle">Enter a resume below. Our machine learning pipeline will instantly classify the most suitable job role and extract relevant skills.</p>
+            
+            <textarea id="resumeInput" placeholder="Paste the candidate's complete resume here... For best results, include experience, technical skills, and responsibilities."></textarea>
+            
+            <button id="analyzeBtn" onclick="analyzeResume()">
+                <span id="btnText">Analyze Resume</span>
+                <div class="loader" id="btnLoader"></div>
+            </button>
+            <div id="error-message"></div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="panel" id="results">
+            <h2>Analysis Complete</h2>
+            
+            <div class="result-group">
+                <label>Top Recommended Role</label>
+                <div class="primary-role" id="predRole">-</div>
+                <div class="confidence-container"><div class="confidence-fill" id="confFill"></div></div>
+                <div class="confidence-text"><span id="confText">0%</span> Match Confidence</div>
+                <div style="clear: both;"></div>
+            </div>
+
+            <div class="result-group">
+                <label>Extracted Key Skills</label>
+                <div class="skills-container" id="skillsContainer">
+                    <!-- populated dynamically -->
+                </div>
+            </div>
+
+            <div class="result-group" style="margin-bottom: 0;">
+                <label>Alternative Matches</label>
+                <div class="alt-roles" id="altRoles">
+                    <!-- populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeResume() {
+            const input = document.getElementById('resumeInput').value.trim();
+            const btn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const errorMsg = document.getElementById('error-message');
+            const resultsPanel = document.getElementById('results');
+
+            if (input.length < 50) {
+                errorMsg.style.display = 'block';
+                errorMsg.innerText = "Please paste a longer resume (at least 50 characters).";
+                return;
+            }
+
+            // UI Loading state
+            errorMsg.style.display = 'none';
+            btnText.style.opacity = '0';
+            btnLoader.style.display = 'block';
+            btn.style.pointerEvents = 'none';
+            resultsPanel.classList.remove('visible');
+            
+            // Artificial slight delay for smoothness
+            await new Promise(r => setTimeout(r, 600));
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ resume_text: input })
+                });
+
+                if (!response.ok) throw new Error("API parsing error. Ensure server is running.");
+                const data = await response.json();
+
+                // Populate UI
+                document.getElementById('predRole').innerText = data.predicted_role.replace(/-/g, ' ');
+                
+                const percentage = (data.confidence * 100).toFixed(1);
+                document.getElementById('confText').innerText = percentage + '%';
+                
+                // Allow panel to show before sliding width
+                resultsPanel.classList.add('visible');
+                
+                setTimeout(() => {
+                    document.getElementById('confFill').style.width = percentage + '%';
+                }, 100);
+
+                // Skills
+                const sc = document.getElementById('skillsContainer');
+                sc.innerHTML = '';
+                if(data.extracted_skills.length > 0) {
+                    data.extracted_skills.forEach(skill => {
+                        const span = document.createElement('span');
+                        span.className = 'skill-tag';
+                        span.innerText = skill;
+                        sc.appendChild(span);
+                    });
+                } else {
+                    sc.innerHTML = '<span style="color:var(--text-muted); font-size:0.9rem;">No specific tracked skills found.</span>';
+                }
+
+                // Alt roles (skipping top 1)
+                const ac = document.getElementById('altRoles');
+                ac.innerHTML = '';
+                // data.top_3_roles comes as [["ROLE", conf], ["ROLE2", conf], ...]
+                data.top_3_roles.slice(1).forEach(arr => {
+                    const div = document.createElement('div');
+                    div.className = 'alt-role-item';
+                    div.innerHTML = `
+                        <strong>${arr[0].replace(/-/g, ' ')}</strong>
+                        <span style="color:#8ba1b7">${(arr[1]*100).toFixed(1)}%</span>
+                    `;
+                    ac.appendChild(div);
+                });
+
+            } catch (err) {
+                errorMsg.style.display = 'block';
+                errorMsg.innerText = err.message;
+            } finally {
+                btnText.style.opacity = '1';
+                btnLoader.style.display = 'none';
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+    </script>
+</body>
+</html>

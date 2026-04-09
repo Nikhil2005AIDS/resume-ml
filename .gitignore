@@ -1,0 +1,18 @@
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data (Optional: Keep models but ignore large raw csvs)
+mlruns/
+data/
+Resume.csv
+
+# Logs
+logs/*.log
+!logs/.gitkeep
